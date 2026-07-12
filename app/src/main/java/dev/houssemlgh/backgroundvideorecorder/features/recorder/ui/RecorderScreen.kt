@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.PermissionConstants
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
 import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
+import dev.houssemlgh.backgroundvideorecorder.core.app.RecorderApplication
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraController
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraPreview
@@ -49,10 +50,10 @@ fun RecorderScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
 
-    // Create and remember the CameraController instance.
-    // NOTE: In a future phase, this will be moved to the RecordingManager/Service.
+    // Use the global CameraController from the AppContainer.
+    // This ensures that the same instance is used for both preview and recording.
     val cameraController = remember {
-        CameraController(context)
+        (context.applicationContext as RecorderApplication).container.cameraController
     }
 
     // Prepare the PreviewView which will host the CameraX stream.
@@ -122,26 +123,24 @@ fun RecorderScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Start Recording button: Currently calls CameraController directly for testing.
+        // Start Recording button: Routes through ViewModel to RecordingManager.
         Button(
             onClick = {
-                // TODO: In Phase 13, this will call viewModel.onEvent(RecorderEvent.StartRecording)
-                cameraController.startRecording(context)
+                viewModel.onEvent(RecorderEvent.StartRecording, context)
             },
-            enabled = uiState.permissionsGranted
+            enabled = uiState.permissionsGranted && uiState.recordingStatus == RecordingStatus.IDLE
         ) {
             Text("Start Recording")
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Stop Recording button: Currently calls CameraController directly for testing.
+        // Stop Recording button: Routes through ViewModel to RecordingManager.
         Button(
             onClick = {
-                // TODO: In Phase 13, this will call viewModel.onEvent(RecorderEvent.StopRecording)
-                cameraController.stopRecording()
+                viewModel.onEvent(RecorderEvent.StopRecording)
             },
-            enabled = uiState.permissionsGranted
+            enabled = uiState.permissionsGranted && uiState.recordingStatus == RecordingStatus.RECORDING
         ) {
             Text("Stop Recording")
         }

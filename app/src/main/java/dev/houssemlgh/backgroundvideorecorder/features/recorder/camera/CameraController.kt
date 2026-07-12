@@ -57,11 +57,9 @@ class CameraController(
      * 4. Unbinds any existing use cases and binds both [Preview] and [VideoCapture] to the [lifecycleOwner].
      *
      * @param lifecycleOwner The lifecycle that the camera will follow (usually the Fragment or Activity lifecycle).
-     * @param videoCaptureToBind Optional capture use case if managed externally (currently uses internal instance).
      */
     fun startPreview(
         lifecycleOwner: LifecycleOwner,
-        videoCaptureToBind: VideoCapture<Recorder>? = null
     ) {
         Logger.d("Starting camera preview")
         val providerFuture = ProcessCameraProvider.getInstance(context)
@@ -125,12 +123,16 @@ class CameraController(
             return
         }
 
+        val fileName = RecordingOutputFactory.generateFileName()
+        Logger.d("Output file: $fileName")
+
         val outputOptions = MediaStoreOutputFactory.create(
             context,
-            RecordingOutputFactory.generateFileName()
+            fileName
         )
 
         try {
+            Logger.d("Preparing recording")
             recording = capture.output
                 .prepareRecording(context, outputOptions)
                 .withAudioEnabled()
