@@ -7,4 +7,9 @@ sealed interface RecorderEvent {
     data object StartRecording : RecorderEvent
     data object StopRecording : RecorderEvent
     data object RequestPermissions : RecorderEvent
+    data class OnPermissionsResult(
+        val cameraGranted: Boolean,
+        val audioGranted: Boolean,
+        val notificationGranted: Boolean
+    ) : RecorderEvent
 }

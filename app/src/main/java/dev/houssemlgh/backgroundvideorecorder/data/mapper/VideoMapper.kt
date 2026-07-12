@@ -4,7 +4,14 @@ import dev.houssemlgh.backgroundvideorecorder.data.local.entities.VideoEntity
 import dev.houssemlgh.backgroundvideorecorder.domain.model.VideoFile
 
 /**
- * Extension function to map VideoEntity to the domain model VideoFile.
+ * Data mapping utilities for video records.
+ *
+ * These extension functions facilitate the conversion between database entities
+ * and domain models, ensuring that each layer only works with the data it needs.
+ */
+
+/**
+ * Converts a [VideoEntity] (Database) to a [VideoFile] (Domain).
  */
 fun VideoEntity.toDomain() = VideoFile(
     id = id,
@@ -16,7 +23,7 @@ fun VideoEntity.toDomain() = VideoFile(
 )
 
 /**
- * Extension function to map VideoFile domain model to VideoEntity.
+ * Converts a [VideoFile] (Domain) to a [VideoEntity] (Database).
  */
 fun VideoFile.toEntity() = VideoEntity(
     id = id,

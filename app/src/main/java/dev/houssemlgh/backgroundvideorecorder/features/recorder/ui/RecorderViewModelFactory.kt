@@ -15,7 +15,9 @@ class RecorderViewModelFactory(private val application: Application) : ViewModel
         val container = (application as RecorderApplication).container
         return RecorderViewModel(
             container.startRecordingUseCase,
-            container.stopRecordingUseCase
+            container.stopRecordingUseCase,
+            container.permissionManager,
+            container.recordingManager
         ) as T
     }
 }

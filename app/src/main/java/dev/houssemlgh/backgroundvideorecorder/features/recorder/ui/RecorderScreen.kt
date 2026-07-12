@@ -1,25 +1,43 @@
 package dev.houssemlgh.backgroundvideorecorder.features.recorder.ui
 
-import android.Manifest
 import android.app.Application
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.houssemlgh.backgroundvideorecorder.core.permissions.PermissionConstants
+import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
 import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
+import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraController
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraPreview
 
 /**
- * The main UI component for the video recorder.
- * Now displays a live camera preview feed.
+ * The main UI component for the video recorder screen.
+ *
+ * This screen is responsible for:
+ * 1. Initializing and managing the [CameraController] and its [PreviewView].
+ * 2. Handling runtime permission requests for Camera, Audio, and Notifications.
+ * 3. Displaying the live camera feed via [CameraPreview].
+ * 4. Providing user controls (buttons) to start and stop video recording.
+ * 5. Ensuring the UI respects system boundaries (safe area padding).
  */
 @Composable
 fun RecorderScreen(
@@ -29,49 +47,102 @@ fun RecorderScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val uiState by viewModel.uiState.collectAsState()
 
+    // Create and remember the CameraController instance.
+    // NOTE: In a future phase, this will be moved to the RecordingManager/Service.
     val cameraController = remember {
         CameraController(context)
     }
 
+    // Prepare the PreviewView which will host the CameraX stream.
     val previewView = remember {
         cameraController.createPreviewView()
     }
 
-    val permissionsLauncher = rememberLauncherForActivityResult(
+    // Helper to check for existing permissions.
+    val permissionManager = remember {
+        RecorderPermissionManager(context)
+    }
+
+    // Launcher for requesting multiple permissions at once.
+    val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        val cameraGranted = permissions[Manifest.permission.CAMERA] ?: false
-        val audioGranted = permissions[Manifest.permission.RECORD_AUDIO] ?: false
+        val granted = permissions.values.all { it }
+        viewModel.updatePermissionState(granted)
 
-        if (cameraGranted && audioGranted) {
-            Logger.d("Permissions granted, starting camera preview")
+        if (granted) {
+            Logger.d("Permissions granted via launcher, starting preview")
             cameraController.startPreview(lifecycleOwner)
         } else {
-            Logger.e("Permissions denied: Camera=$cameraGranted, Audio=$audioGranted")
+            Logger.e("Permissions denied via launcher")
         }
     }
 
+    // Effect that triggers on screen launch to check or request necessary permissions.
     LaunchedEffect(Unit) {
-        Logger.d("RecorderScreen launched, requesting permissions")
-        permissionsLauncher.launch(
-            arrayOf(
-                Manifest.permission.CAMERA,
-                Manifest.permission.RECORD_AUDIO
-            )
-        )
+        if (!permissionManager.hasRequiredPermissions()) {
+            Logger.d("Requesting permissions...")
+            permissionLauncher.launch(PermissionConstants.RECORDING_PERMISSIONS)
+        } else {
+            Logger.d("Permissions already granted, updating state and starting preview")
+            viewModel.updatePermissionState(true)
+            cameraController.startPreview(lifecycleOwner)
+        }
     }
 
-    Column {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding() // Ensures UI doesn't overlap status/navigation bars.
+            .padding(16.dp)
+    ) {
         Text(text = "Background Video Recorder")
 
-        CameraPreview(previewView = previewView)
+        // Display the preview feed only if permissions are granted.
+        if (uiState.permissionsGranted) {
+            CameraPreview(
+                previewView = previewView,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = 8.dp)
+            )
+        } else {
+            // Fallback UI when permissions are missing.
+            Text(text = "Please grant permissions to use the camera")
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = {
+                permissionLauncher.launch(PermissionConstants.RECORDING_PERMISSIONS)
+            }) {
+                Text("Grant Permissions")
+            }
+        }
 
-        Button(onClick = { viewModel.onEvent(RecorderEvent.StartRecording) }) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Start Recording button: Currently calls CameraController directly for testing.
+        Button(
+            onClick = {
+                // TODO: In Phase 13, this will call viewModel.onEvent(RecorderEvent.StartRecording)
+                cameraController.startRecording(context)
+            },
+            enabled = uiState.permissionsGranted
+        ) {
             Text("Start Recording")
         }
 
-        Button(onClick = { viewModel.onEvent(RecorderEvent.StopRecording) }) {
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Stop Recording button: Currently calls CameraController directly for testing.
+        Button(
+            onClick = {
+                // TODO: In Phase 13, this will call viewModel.onEvent(RecorderEvent.StopRecording)
+                cameraController.stopRecording()
+            },
+            enabled = uiState.permissionsGranted
+        ) {
             Text("Stop Recording")
         }
     }

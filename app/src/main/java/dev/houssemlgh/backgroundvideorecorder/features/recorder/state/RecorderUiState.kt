@@ -9,6 +9,7 @@ import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraSta
 data class RecorderUiState(
     val recordingStatus: RecordingStatus = RecordingStatus.IDLE,
     val recordingTime: String = "00:00",
+    val permissionUiState: PermissionUiState = PermissionUiState(),
     val permissionsGranted: Boolean = false,
     val showPreview: Boolean = true,
     val cameraState: CameraState = CameraState.CLOSED,
