@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraPreview
 
 /**
  * The main UI component for the video recorder.
@@ -19,6 +20,8 @@ fun RecorderScreen(
 ) {
     Column {
         Text(text = "Background Video Recorder")
+
+        CameraPreview()
 
         Button(onClick = { viewModel.onEvent(RecorderEvent.StartRecording) }) {
             Text("Start Recording")
