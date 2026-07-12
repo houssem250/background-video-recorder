@@ -1,11 +1,8 @@
-/*
-Purpose:
-
-Centralized logging.
-
-Usage:
-
-Logger.d("Recording started")
+/**
+ * Centralized logging utility for the application.
+ * Provides a consistent way to log messages with a predefined tag.
+ *
+ * Usage: Logger.d("Recording started")
  */
 package dev.houssemlgh.backgroundvideorecorder.core.utils
 

@@ -1,9 +1,6 @@
-/*
-Purpose:
-
-Camera permission only.
+/**
+ * Specifically handles camera permission checks.
  */
-
 package dev.houssemlgh.backgroundvideorecorder.core.permissions
 
 import android.content.Context

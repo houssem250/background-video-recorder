@@ -1,5 +1,8 @@
 package dev.houssemlgh.backgroundvideorecorder.domain.model
 
+/**
+ * Represents a recorded video file with its metadata.
+ */
 data class VideoFile(
 
     val id: Long,

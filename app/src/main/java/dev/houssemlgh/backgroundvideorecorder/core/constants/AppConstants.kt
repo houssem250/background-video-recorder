@@ -1,11 +1,8 @@
 package dev.houssemlgh.backgroundvideorecorder.core.constants
 
-/*
-Purpose:
-
-Single place for constants.
+/**
+ * Global constants used throughout the Background Video Recorder application.
  */
-
 object AppConstants {
 
     const val APP_NAME = "Background Video Recorder"

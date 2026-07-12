@@ -1,9 +1,7 @@
-/*
-Purpose:
-
-Facade over all permissions.
+/**
+ * Manages all permission-related operations for the application.
+ * Acts as a central point for checking and requesting necessary permissions.
  */
-
 package dev.houssemlgh.backgroundvideorecorder.core.permissions
 
 class PermissionManager(

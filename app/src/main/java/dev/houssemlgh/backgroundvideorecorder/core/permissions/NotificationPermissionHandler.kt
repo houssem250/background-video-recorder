@@ -1,9 +1,8 @@
-/*
-Note:
-We will improve this when implementing Android 13+ permissions.
- */
-
 package dev.houssemlgh.backgroundvideorecorder.core.permissions
+
+/**
+ * Handles notification permission checks, especially for Android 13+.
+ */
 
 class NotificationPermissionHandler {
 
