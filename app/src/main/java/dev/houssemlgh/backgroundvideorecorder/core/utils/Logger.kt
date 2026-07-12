@@ -24,7 +24,7 @@ object Logger {
         Log.w(DEFAULT_TAG, message)
     }
 
-    fun e(message: String) {
-        Log.e(DEFAULT_TAG, message)
+    fun e(message: String, throwable: Throwable? = null) {
+        Log.e(DEFAULT_TAG, message, throwable)
     }
 }

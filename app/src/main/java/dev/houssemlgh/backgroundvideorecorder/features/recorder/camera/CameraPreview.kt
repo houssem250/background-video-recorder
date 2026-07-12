@@ -1,12 +1,19 @@
 package dev.houssemlgh.backgroundvideorecorder.features.recorder.camera
 
-import androidx.compose.material3.Text
+import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.viewinterop.AndroidView
 
 /**
- * Composable that displays the camera preview.
+ * Composable that displays the real camera preview using CameraX's PreviewView.
  */
 @Composable
-fun CameraPreview() {
-    Text(text = "Camera Preview")
+fun CameraPreview(
+    previewView: PreviewView
+) {
+    AndroidView(
+        factory = {
+            previewView
+        }
+    )
 }
