@@ -8,6 +8,7 @@ import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
 data class RecorderUiState(
     val recordingStatus: RecordingStatus = RecordingStatus.IDLE,
     val recordingTime: String = "00:00",
+    val permissionsGranted: Boolean = false,
     val showPreview: Boolean = true,
     val errorMessage: String? = null
 )

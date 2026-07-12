@@ -1,20 +1,17 @@
-/**
- * Manages all permission-related operations for the application.
- * Acts as a central point for checking and requesting necessary permissions.
- */
 package dev.houssemlgh.backgroundvideorecorder.core.permissions
 
+/**
+ * Manages all permission-related operations for the application.
+ */
 class PermissionManager(
-    private val cameraPermissionHandler:
-    CameraPermissionHandler,
-
-    private val audioPermissionHandler:
-    AudioPermissionHandler
+    private val cameraHandler: CameraPermissionHandler,
+    private val audioHandler: AudioPermissionHandler
 ) {
 
-    fun hasRequiredPermissions(): Boolean {
-
-        return cameraPermissionHandler.isGranted() &&
-                audioPermissionHandler.isGranted()
+    /**
+     * Checks if both camera and audio permissions are granted.
+     */
+    fun hasRecordingPermissions(): Boolean {
+        return cameraHandler.isGranted() && audioHandler.isGranted()
     }
 }

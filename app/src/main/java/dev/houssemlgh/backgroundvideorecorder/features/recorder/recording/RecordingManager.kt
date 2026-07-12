@@ -1,16 +1,20 @@
 package dev.houssemlgh.backgroundvideorecorder.features.recorder.recording
 
+import dev.houssemlgh.backgroundvideorecorder.services.recording.RecordingServiceController
+
 /**
  * Manages the high-level recording workflow.
  */
-class RecordingManager {
+class RecordingManager(
+    private val serviceController: RecordingServiceController
+) {
 
     fun startRecording() {
-        // To be implemented
+        serviceController.start()
     }
 
     fun stopRecording() {
-        // To be implemented
+        serviceController.stop()
     }
 
     fun pauseRecording() {
