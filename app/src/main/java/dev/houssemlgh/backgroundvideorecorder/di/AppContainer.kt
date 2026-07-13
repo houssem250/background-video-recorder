@@ -4,7 +4,8 @@ import android.content.Context
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
 import dev.houssemlgh.backgroundvideorecorder.domain.usecase.StartRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.domain.usecase.StopRecordingUseCase
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraController
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.PreviewController
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.RecordingController
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.recording.RecordingManager
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.recording.RecordingSessionManager
 import dev.houssemlgh.backgroundvideorecorder.services.recording.RecordingServiceController
@@ -17,12 +18,12 @@ class AppContainer(private val context: Context) {
     private val serviceController = RecordingServiceController(context)
 
     val recordingSessionManager = RecordingSessionManager()
-    val cameraController = CameraController(context)
+    val previewController = PreviewController(context)
+    val recordingController = RecordingController(context)
 
     val recordingManager = RecordingManager(
         serviceController,
-        recordingSessionManager,
-        cameraController
+        recordingSessionManager
     )
 
     val permissionManager = RecorderPermissionManager(context)

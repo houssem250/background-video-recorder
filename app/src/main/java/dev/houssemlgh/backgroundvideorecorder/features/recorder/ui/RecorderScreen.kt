@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.camera.view.PreviewView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.PermissionConstants
@@ -27,14 +28,15 @@ import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissio
 import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
 import dev.houssemlgh.backgroundvideorecorder.core.app.RecorderApplication
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraController
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.PreviewController
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.RecordingController
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraPreview
 
 /**
  * The main UI component for the video recorder screen.
  *
  * This screen is responsible for:
- * 1. Initializing and managing the [CameraController] and its [PreviewView].
+ * 1. Initializing and managing the [PreviewController] and [RecordingController].
  * 2. Handling runtime permission requests for Camera, Audio, and Notifications.
  * 3. Displaying the live camera feed via [CameraPreview].
  * 4. Providing user controls (buttons) to start and stop video recording.
@@ -49,16 +51,16 @@ fun RecorderScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
+    val isRecording = uiState.recordingStatus == RecordingStatus.RECORDING
 
-    // Use the global CameraController from the AppContainer.
-    // This ensures that the same instance is used for both preview and recording.
-    val cameraController = remember {
-        (context.applicationContext as RecorderApplication).container.cameraController
+    // Use the controllers from the AppContainer.
+    val previewController = remember {
+        (context.applicationContext as RecorderApplication).container.previewController
     }
 
     // Prepare the PreviewView which will host the CameraX stream.
     val previewView = remember {
-        cameraController.createPreviewView()
+        previewController.createPreviewView()
     }
 
     // Helper to check for existing permissions.
@@ -74,22 +76,41 @@ fun RecorderScreen(
         viewModel.updatePermissionState(granted)
 
         if (granted) {
-            Logger.d("Permissions granted via launcher, starting preview")
-            cameraController.startPreview(lifecycleOwner)
+            Logger.d("Permissions granted via launcher")
+            if (!isRecording) {
+                previewController.startPreview(
+                    lifecycleOwner = lifecycleOwner,
+                    videoCapture = null
+                )
+            }
         } else {
             Logger.e("Permissions denied via launcher")
         }
     }
 
-    // Effect that triggers on screen launch to check or request necessary permissions.
-    LaunchedEffect(Unit) {
-        if (!permissionManager.hasRequiredPermissions()) {
-            Logger.d("Requesting permissions...")
-            permissionLauncher.launch(PermissionConstants.RECORDING_PERMISSIONS)
+    // Effect that triggers on screen launch or recording status change.
+    // This ensures the camera is bound to the correct lifecycle.
+    LaunchedEffect(uiState.permissionsGranted, isRecording) {
+        if (!uiState.permissionsGranted) {
+            if (!permissionManager.hasRequiredPermissions()) {
+                Logger.d("Requesting permissions...")
+                permissionLauncher.launch(PermissionConstants.RECORDING_PERMISSIONS)
+            } else {
+                Logger.d("Permissions already granted, updating state")
+                viewModel.updatePermissionState(true)
+            }
+            return@LaunchedEffect
+        }
+
+        if (isRecording) {
+            Logger.d("Recording active, connecting preview surface")
+            previewController.setSurfaceProvider()
         } else {
-            Logger.d("Permissions already granted, updating state and starting preview")
-            viewModel.updatePermissionState(true)
-            cameraController.startPreview(lifecycleOwner)
+            Logger.d("Recording idle, starting preview on Activity lifecycle")
+            previewController.startPreview(
+                lifecycleOwner = lifecycleOwner,
+                videoCapture = null // Do not bind VideoCapture to Activity when idle
+            )
         }
     }
 
