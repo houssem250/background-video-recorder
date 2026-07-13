@@ -4,6 +4,7 @@ import android.content.Context
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.RecordingController
 import dev.houssemlgh.backgroundvideorecorder.services.recording.RecordingServiceController
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Manages the high-level recording workflow of the application.
@@ -45,11 +46,13 @@ class RecordingManager(
     }
 
     fun pauseRecording() {
-        // Future implementation: CameraX supports pausing recordings.
+        if (sessionManager.status.value != RecordingStatus.RECORDING) return
+        serviceController.pause()
     }
 
     fun resumeRecording() {
-        // Future implementation: CameraX supports resuming recordings.
+        if (sessionManager.status.value != RecordingStatus.PAUSED) return
+        serviceController.resume()
     }
 
     /**
@@ -60,5 +63,10 @@ class RecordingManager(
     /**
      * Returns a flow of the current recording status.
      */
-    fun getStatus() = sessionManager.status
+    fun getStatus(): StateFlow<RecordingStatus> = sessionManager.status
+
+    /**
+     * Returns a flow of the current recording elapsed time.
+     */
+    fun getRecordingTime(): StateFlow<String> = sessionManager.recordingTime
 }

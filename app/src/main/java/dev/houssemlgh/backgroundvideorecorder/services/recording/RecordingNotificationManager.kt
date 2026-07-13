@@ -14,7 +14,7 @@ class RecordingNotificationManager(
     /**
      * Builds the notification to be displayed during recording.
      */
-    fun buildRecordingNotification(): Notification {
-        return NotificationFactory.recording(context)
+    fun buildRecordingNotification(isPaused: Boolean = false): Notification {
+        return NotificationFactory.recording(context, isPaused)
     }
 }

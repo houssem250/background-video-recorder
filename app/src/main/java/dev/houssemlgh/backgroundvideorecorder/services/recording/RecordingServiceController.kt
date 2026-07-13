@@ -23,4 +23,18 @@ class RecordingServiceController(
         }
         context.startForegroundService(intent)
     }
+
+    fun pause() {
+        val intent = Intent(context, RecordingForegroundService::class.java).apply {
+            putExtra(RecordingServiceConstants.ACTION_KEY, RecordingServiceAction.PAUSE.name)
+        }
+        context.startForegroundService(intent)
+    }
+
+    fun resume() {
+        val intent = Intent(context, RecordingForegroundService::class.java).apply {
+            putExtra(RecordingServiceConstants.ACTION_KEY, RecordingServiceAction.RESUME.name)
+        }
+        context.startForegroundService(intent)
+    }
 }

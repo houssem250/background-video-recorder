@@ -14,7 +14,7 @@ import dev.houssemlgh.backgroundvideorecorder.services.recording.RecordingServic
  */
 object NotificationFactory {
 
-    fun recording(context: Context): Notification {
+    fun recording(context: Context, isPaused: Boolean = false): Notification {
 
         val stopIntent = Intent(
             context,
@@ -31,22 +31,48 @@ object NotificationFactory {
                     PendingIntent.FLAG_IMMUTABLE
         )
 
+        val pauseResumeIntent = Intent(
+            context,
+            RecordingActionReceiver::class.java
+        ).apply {
+            action = if (isPaused) {
+                RecordingServiceConstants.ACTION_RESUME_RECORDING
+            } else {
+                RecordingServiceConstants.ACTION_PAUSE_RECORDING
+            }
+        }
+
+        val pauseResumePendingIntent = PendingIntent.getBroadcast(
+            context,
+            101,
+            pauseResumeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val pauseResumeTitle = if (isPaused) "RESUME" else "PAUSE"
+        val pauseResumeIcon = if (isPaused) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause
+        val contentText = if (isPaused) "Recording paused" else "Video recording in progress"
+
         return NotificationCompat.Builder(
             context,
             RecordingServiceConstants.CHANNEL_ID
         )
             .setContentTitle("Recording")
-            .setContentText("Video recording in progress")
+            .setContentText(contentText)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-
             .addAction(
-                android.R.drawable.ic_media_pause,
+                pauseResumeIcon,
+                pauseResumeTitle,
+                pauseResumePendingIntent
+            )
+            .addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
                 "STOP",
                 stopPendingIntent
             )
-
             .build()
     }
 }

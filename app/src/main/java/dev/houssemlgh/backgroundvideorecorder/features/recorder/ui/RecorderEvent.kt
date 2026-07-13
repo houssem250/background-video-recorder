@@ -6,6 +6,8 @@ package dev.houssemlgh.backgroundvideorecorder.features.recorder.ui
 sealed interface RecorderEvent {
     data object StartRecording : RecorderEvent
     data object StopRecording : RecorderEvent
+    data object PauseRecording : RecorderEvent
+    data object ResumeRecording : RecorderEvent
     data object RequestPermissions : RecorderEvent
     data class OnPermissionsResult(
         val cameraGranted: Boolean,

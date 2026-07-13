@@ -2,6 +2,8 @@ package dev.houssemlgh.backgroundvideorecorder.di
 
 import android.content.Context
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
+import dev.houssemlgh.backgroundvideorecorder.domain.usecase.PauseRecordingUseCase
+import dev.houssemlgh.backgroundvideorecorder.domain.usecase.ResumeRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.domain.usecase.StartRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.domain.usecase.StopRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.PreviewController
@@ -30,4 +32,6 @@ class AppContainer(private val context: Context) {
 
     val startRecordingUseCase = StartRecordingUseCase(recordingManager)
     val stopRecordingUseCase = StopRecordingUseCase(recordingManager)
+    val pauseRecordingUseCase = PauseRecordingUseCase(recordingManager)
+    val resumeRecordingUseCase = ResumeRecordingUseCase(recordingManager)
 }

@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
+import dev.houssemlgh.backgroundvideorecorder.domain.usecase.PauseRecordingUseCase
+import dev.houssemlgh.backgroundvideorecorder.domain.usecase.ResumeRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.domain.usecase.StartRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.domain.usecase.StopRecordingUseCase
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.recording.RecordingManager
@@ -28,6 +30,8 @@ import kotlinx.coroutines.launch
 class RecorderViewModel(
     private val startRecordingUseCase: StartRecordingUseCase,
     private val stopRecordingUseCase: StopRecordingUseCase,
+    private val pauseRecordingUseCase: PauseRecordingUseCase,
+    private val resumeRecordingUseCase: ResumeRecordingUseCase,
     private val permissionManager: RecorderPermissionManager,
     private val recordingManager: RecordingManager
 ) : ViewModel() {
@@ -49,6 +53,11 @@ class RecorderViewModel(
                 _uiState.update { it.copy(recordingStatus = status) }
             }
         }
+        viewModelScope.launch {
+            recordingManager.getRecordingTime().collect { time ->
+                _uiState.update { it.copy(recordingTime = time) }
+            }
+        }
     }
 
     /**
@@ -64,6 +73,8 @@ class RecorderViewModel(
                 context?.let { onRecordClicked(it) }
             }
             RecorderEvent.StopRecording -> onStopClicked()
+            RecorderEvent.PauseRecording -> onPauseClicked()
+            RecorderEvent.ResumeRecording -> onResumeClicked()
             RecorderEvent.RequestPermissions -> {
                 // Currently handled directly in the UI via the PermissionLauncher.
             }
@@ -102,6 +113,24 @@ class RecorderViewModel(
         viewModelScope.launch {
             stopRecordingUseCase()
             _uiState.update { it.copy(recordingStatus = RecordingStatus.IDLE) }
+        }
+    }
+
+    /**
+     * Triggers the [PauseRecordingUseCase] to suspend recording.
+     */
+    private fun onPauseClicked() {
+        viewModelScope.launch {
+            pauseRecordingUseCase()
+        }
+    }
+
+    /**
+     * Triggers the [ResumeRecordingUseCase] to resume recording.
+     */
+    private fun onResumeClicked() {
+        viewModelScope.launch {
+            resumeRecordingUseCase()
         }
     }
 }

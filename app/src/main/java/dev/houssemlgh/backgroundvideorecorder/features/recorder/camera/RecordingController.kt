@@ -42,7 +42,10 @@ class RecordingController(
     fun startRecording(
         context: Context,
         onStarted: () -> Unit = {},
-        onStopped: () -> Unit = {}
+        onStopped: () -> Unit = {},
+        onPaused: () -> Unit = {},
+        onResume: () -> Unit = {},
+        onDurationUpdated: (Long) -> Unit = {}
     ) {
         val capture = videoCapture
 
@@ -57,10 +60,22 @@ class RecordingController(
                 .prepareRecording(context, outputOptions)
                 .withAudioEnabled()
                 .start(ContextCompat.getMainExecutor(context)) { event ->
+                    val durationNanos = event.recordingStats.recordedDurationNanos
+                    val durationSeconds = durationNanos / 1_000_000_000L
+                    onDurationUpdated(durationSeconds)
+
                     when (event) {
                         is VideoRecordEvent.Start -> {
                             Logger.d("Recording started")
                             onStarted()
+                        }
+                        is VideoRecordEvent.Pause -> {
+                            Logger.d("Recording paused")
+                            onPaused()
+                        }
+                        is VideoRecordEvent.Resume -> {
+                            Logger.d("Recording resumed")
+                            onResume()
                         }
                         is VideoRecordEvent.Finalize -> {
                             if (event.hasError()) {
@@ -75,6 +90,22 @@ class RecordingController(
         } catch (e: Exception) {
             Logger.e("Failed to start recording", e)
         }
+    }
+
+    /**
+     * Pauses the current active recording session.
+     */
+    fun pauseRecording() {
+        recording?.pause()
+        Logger.d("Recording pause requested")
+    }
+
+    /**
+     * Resumes the current paused recording session.
+     */
+    fun resumeRecording() {
+        recording?.resume()
+        Logger.d("Recording resume requested")
     }
 
     /**

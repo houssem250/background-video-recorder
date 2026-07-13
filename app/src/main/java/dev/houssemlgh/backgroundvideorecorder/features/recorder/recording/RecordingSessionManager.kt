@@ -19,6 +19,12 @@ class RecordingSessionManager {
      */
     val status: StateFlow<RecordingStatus> = _status
 
+    private val _recordingTime = MutableStateFlow("00:00")
+    /**
+     * Observable flow of the elapsed recording time (formatted as mm:ss).
+     */
+    val recordingTime: StateFlow<String> = _recordingTime
+
     /**
      * Simple boolean flag indicating if a recording is active.
      */
@@ -31,6 +37,21 @@ class RecordingSessionManager {
     fun start() {
         isRecording = true
         _status.value = RecordingStatus.RECORDING
+        _recordingTime.value = "00:00"
+    }
+
+    /**
+     * Marks the session as paused and updates the status flow.
+     */
+    fun pause() {
+        _status.value = RecordingStatus.PAUSED
+    }
+
+    /**
+     * Marks the session as resumed and updates the status flow.
+     */
+    fun resume() {
+        _status.value = RecordingStatus.RECORDING
     }
 
     /**
@@ -39,5 +60,15 @@ class RecordingSessionManager {
     fun stop() {
         isRecording = false
         _status.value = RecordingStatus.IDLE
+        _recordingTime.value = "00:00"
+    }
+
+    /**
+     * Updates the elapsed recording duration in seconds.
+     */
+    fun updateDuration(durationSeconds: Long) {
+        val mins = durationSeconds / 60
+        val secs = durationSeconds % 60
+        _recordingTime.value = "%02d:%02d".format(java.util.Locale.US, mins, secs)
     }
 }

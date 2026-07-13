@@ -34,7 +34,7 @@ class RecordingForegroundService : LifecycleService() {
         super.onStartCommand(intent, flags, startId)
         startForeground(
             RecordingServiceConstants.NOTIFICATION_ID,
-            notificationManager.buildRecordingNotification()
+            notificationManager.buildRecordingNotification(isPaused = false)
         )
 
         val action = intent?.getStringExtra(RecordingServiceConstants.ACTION_KEY)
@@ -58,6 +58,14 @@ class RecordingForegroundService : LifecycleService() {
                 Logger.d("Stop requested")
                 recordingController.stopRecording()
                 stopSelf()
+            }
+            RecordingServiceAction.PAUSE.name -> {
+                Logger.d("Pause requested")
+                recordingController.pauseRecording()
+            }
+            RecordingServiceAction.RESUME.name -> {
+                Logger.d("Resume requested")
+                recordingController.resumeRecording()
             }
         }
     }
@@ -107,14 +115,36 @@ class RecordingForegroundService : LifecycleService() {
                 Logger.d("Service: starting recording")
                 recordingController.startRecording(
                     context = this,
-                    onStarted = { container.recordingSessionManager.start() },
-                    onStopped = { container.recordingSessionManager.stop() }
+                    onStarted = {
+                        container.recordingSessionManager.start()
+                        updateNotification(isPaused = false)
+                    },
+                    onStopped = {
+                        container.recordingSessionManager.stop()
+                    },
+                    onPaused = {
+                        container.recordingSessionManager.pause()
+                        updateNotification(isPaused = true)
+                    },
+                    onResume = {
+                        container.recordingSessionManager.resume()
+                        updateNotification(isPaused = false)
+                    },
+                    onDurationUpdated = { durationSeconds ->
+                        container.recordingSessionManager.updateDuration(durationSeconds)
+                    }
                 )
 
             } catch (e: Exception) {
                 Logger.e("Failed to bind camera to service", e)
             }
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun updateNotification(isPaused: Boolean) {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val notification = notificationManager.buildRecordingNotification(isPaused)
+        manager.notify(RecordingServiceConstants.NOTIFICATION_ID, notification)
     }
 
     override fun onBind(intent: Intent): IBinder? {

@@ -41,6 +41,42 @@ class RecordingActionReceiver : BroadcastReceiver() {
 
                 context.startForegroundService(serviceIntent)
             }
+
+            RecordingServiceConstants.ACTION_PAUSE_RECORDING -> {
+
+                Logger.d("Notification PAUSE clicked")
+
+                val serviceIntent =
+                    Intent(
+                        context,
+                        RecordingForegroundService::class.java
+                    ).apply {
+                        putExtra(
+                            RecordingServiceConstants.ACTION_KEY,
+                            RecordingServiceAction.PAUSE.name
+                        )
+                    }
+
+                context.startForegroundService(serviceIntent)
+            }
+
+            RecordingServiceConstants.ACTION_RESUME_RECORDING -> {
+
+                Logger.d("Notification RESUME clicked")
+
+                val serviceIntent =
+                    Intent(
+                        context,
+                        RecordingForegroundService::class.java
+                    ).apply {
+                        putExtra(
+                            RecordingServiceConstants.ACTION_KEY,
+                            RecordingServiceAction.RESUME.name
+                        )
+                    }
+
+                context.startForegroundService(serviceIntent)
+            }
         }
     }
 }

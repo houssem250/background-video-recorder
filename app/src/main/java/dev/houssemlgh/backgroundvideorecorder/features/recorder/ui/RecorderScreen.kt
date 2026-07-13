@@ -25,6 +25,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.PermissionConstants
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
 import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
@@ -150,17 +163,37 @@ fun RecorderScreen(
             .safeDrawingPadding() // Ensures UI doesn't overlap status/navigation bars.
             .padding(16.dp)
     ) {
-        Text(text = "Background Video Recorder")
+        Text(
+            text = "Background Video Recorder",
+            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
 
         // Display the preview feed only if permissions are granted.
         if (uiState.permissionsGranted) {
-            CameraPreview(
-                previewView = previewView,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .padding(vertical = 8.dp)
-            )
+            ) {
+                CameraPreview(
+                    previewView = previewView,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                // Recording indicator overlay
+                if (uiState.recordingStatus == RecordingStatus.RECORDING || uiState.recordingStatus == RecordingStatus.PAUSED) {
+                    RecordingIndicator(
+                        status = uiState.recordingStatus,
+                        time = uiState.recordingTime,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(16.dp)
+                    )
+                }
+            }
         } else {
             // Fallback UI when permissions are missing.
             Text(text = "Please grant permissions to use the camera")
@@ -174,26 +207,109 @@ fun RecorderScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Start Recording button: Routes through ViewModel to RecordingManager.
-        Button(
-            onClick = {
-                viewModel.onEvent(RecorderEvent.StartRecording, context)
-            },
-            enabled = uiState.permissionsGranted && uiState.recordingStatus == RecordingStatus.IDLE
-        ) {
-            Text("Start Recording")
+        if (uiState.permissionsGranted) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+            ) {
+                when (uiState.recordingStatus) {
+                    RecordingStatus.IDLE -> {
+                        Button(
+                            onClick = { viewModel.onEvent(RecorderEvent.StartRecording, context) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Start Recording")
+                        }
+                    }
+                    RecordingStatus.RECORDING -> {
+                        Button(
+                            onClick = { viewModel.onEvent(RecorderEvent.PauseRecording) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Pause")
+                        }
+                        Button(
+                            onClick = { viewModel.onEvent(RecorderEvent.StopRecording) },
+                            modifier = Modifier.weight(1f),
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                containerColor = androidx.compose.ui.graphics.Color.Red
+                            )
+                        ) {
+                            Text("Stop")
+                        }
+                    }
+                    RecordingStatus.PAUSED -> {
+                        Button(
+                            onClick = { viewModel.onEvent(RecorderEvent.ResumeRecording) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Resume")
+                        }
+                        Button(
+                            onClick = { viewModel.onEvent(RecorderEvent.StopRecording) },
+                            modifier = Modifier.weight(1f),
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                containerColor = androidx.compose.ui.graphics.Color.Red
+                            )
+                        ) {
+                            Text("Stop")
+                        }
+                    }
+                    else -> {}
+                }
+            }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(8.dp))
+@Composable
+private fun RecordingIndicator(
+    status: RecordingStatus,
+    time: String,
+    modifier: Modifier = Modifier
+) {
+    val isPaused = status == RecordingStatus.PAUSED
+    val infiniteTransition = rememberInfiniteTransition(label = "recording_indicator")
+    val alpha by if (isPaused) {
+        remember { mutableStateOf(1f) }
+    } else {
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.2f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "alpha"
+        )
+    }
 
-        // Stop Recording button: Routes through ViewModel to RecordingManager.
-        Button(
-            onClick = {
-                viewModel.onEvent(RecorderEvent.StopRecording)
-            },
-            enabled = uiState.permissionsGranted && uiState.recordingStatus == RecordingStatus.RECORDING
+    androidx.compose.material3.Surface(
+        modifier = modifier,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+        color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f),
+        contentColor = androidx.compose.ui.graphics.Color.White
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
         ) {
-            Text("Stop Recording")
+            // Red/Yellow dot
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .graphicsLayer(alpha = alpha)
+                    .background(
+                        color = if (isPaused) androidx.compose.ui.graphics.Color.Yellow else androidx.compose.ui.graphics.Color.Red,
+                        shape = androidx.compose.foundation.shape.CircleShape
+                    )
+            )
+            Text(
+                text = if (isPaused) "PAUSED | $time" else "REC | $time",
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
         }
     }
 }
