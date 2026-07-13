@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.VideoCapture
-import androidx.camera.video.Recorder
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
@@ -13,6 +11,14 @@ import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
 
 /**
  * Controller responsible for managing the camera preview UI.
+ *
+ * This class has two responsibilities:
+ * 1. Managing the [PreviewView] and its surface provider connection.
+ * 2. Binding a Preview-only camera session for idle (non-recording) state.
+ *
+ * During recording, the [RecordingForegroundService] owns the camera binding.
+ * This controller only reconnects the surface provider so the Activity can
+ * display the frames that the Service-owned Preview use case produces.
  */
 class PreviewController(
     private val context: Context
@@ -40,51 +46,57 @@ class PreviewController(
 
     /**
      * Sets the surface provider for the preview using the current PreviewView.
+     * Call this when the Activity is visible and wants to display camera frames,
+     * regardless of who owns the camera binding (Activity or Service).
      */
     fun setSurfaceProvider() {
         previewView?.let { view ->
+            Logger.d("Setting surface provider on PreviewView")
             getPreview().setSurfaceProvider(view.surfaceProvider)
         }
     }
 
     /**
-     * Starts the camera preview and binds it to the provided lifecycle.
-     * Optionally takes a [VideoCapture] use case to bind it alongside the preview.
+     * Clears the surface provider so the preview stops displaying frames.
+     * The camera binding remains intact — only the display is disconnected.
      */
-    fun startPreview(
-        lifecycleOwner: LifecycleOwner,
-        videoCapture: VideoCapture<Recorder>? = null
-    ) {
-        Logger.d("Starting camera preview")
+    fun clearSurfaceProvider() {
+        Logger.d("Clearing surface provider")
+        getPreview().setSurfaceProvider(null)
+    }
+
+    /**
+     * Binds ONLY the Preview use case to the Activity's lifecycle.
+     * Used when the app is idle (not recording) to show a live camera feed.
+     *
+     * During recording, the Service takes over camera ownership and this method
+     * should NOT be called.
+     *
+     * @param lifecycleOwner The Activity's lifecycle owner.
+     */
+    fun bindPreviewOnly(lifecycleOwner: LifecycleOwner) {
+        Logger.d("Binding Preview-only to Activity lifecycle")
         val providerFuture = ProcessCameraProvider.getInstance(context)
 
         providerFuture.addListener({
             try {
                 val cameraProvider = providerFuture.get()
-
                 val previewInstance = getPreview()
 
-                previewView?.post {
-                    try {
-                        previewInstance.setSurfaceProvider(previewView?.surfaceProvider)
-
-                        cameraProvider.unbindAll()
-
-                        val useCases = mutableListOf<androidx.camera.core.UseCase>(previewInstance)
-                        videoCapture?.let { useCases.add(it) }
-
-                        cameraProvider.bindToLifecycle(
-                            lifecycleOwner,
-                            CameraSelector.DEFAULT_BACK_CAMERA,
-                            *useCases.toTypedArray()
-                        )
-                        Logger.d("Camera bound successfully with ${useCases.size} use cases (Preview + ${if (videoCapture != null) "Video" else "None"})")
-                    } catch (e: Exception) {
-                        Logger.e("Camera bind failed inside post", e)
-                    }
+                // Connect surface provider before binding
+                previewView?.let { view ->
+                    previewInstance.setSurfaceProvider(view.surfaceProvider)
                 }
+
+                cameraProvider.unbindAll()
+                cameraProvider.bindToLifecycle(
+                    lifecycleOwner,
+                    CameraSelector.DEFAULT_BACK_CAMERA,
+                    previewInstance
+                )
+                Logger.d("Preview-only bound to Activity lifecycle successfully")
             } catch (e: Exception) {
-                Logger.e("Camera bind failed", e)
+                Logger.e("Failed to bind Preview-only", e)
             }
         }, ContextCompat.getMainExecutor(context))
     }

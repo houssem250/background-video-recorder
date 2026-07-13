@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,7 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.camera.view.PreviewView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.PermissionConstants
@@ -28,19 +30,22 @@ import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissio
 import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
 import dev.houssemlgh.backgroundvideorecorder.core.app.RecorderApplication
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.PreviewController
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.RecordingController
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.camera.CameraPreview
 
 /**
  * The main UI component for the video recorder screen.
  *
  * This screen is responsible for:
- * 1. Initializing and managing the [PreviewController] and [RecordingController].
+ * 1. Displaying the live camera feed via [CameraPreview].
  * 2. Handling runtime permission requests for Camera, Audio, and Notifications.
- * 3. Displaying the live camera feed via [CameraPreview].
- * 4. Providing user controls (buttons) to start and stop video recording.
- * 5. Ensuring the UI respects system boundaries (safe area padding).
+ * 3. Providing user controls (buttons) to start and stop video recording.
+ * 4. Managing the camera handoff between Activity (idle) and Service (recording).
+ *
+ * Camera ownership strategy:
+ * - IDLE: Activity binds Preview-only via [PreviewController.bindPreviewOnly].
+ * - RECORDING: Service owns the camera (Preview + VideoCapture).
+ *   Activity only reconnects its SurfaceProvider to see the Service-produced frames.
+ * - STOP: Service dies → Activity rebinds Preview-only for idle preview.
  */
 @Composable
 fun RecorderScreen(
@@ -76,20 +81,22 @@ fun RecorderScreen(
         viewModel.updatePermissionState(granted)
 
         if (granted) {
-            Logger.d("Permissions granted via launcher")
+            Logger.d("Permissions granted via launcher, binding idle preview")
             if (!isRecording) {
-                previewController.startPreview(
-                    lifecycleOwner = lifecycleOwner,
-                    videoCapture = null
-                )
+                previewController.bindPreviewOnly(lifecycleOwner)
             }
         } else {
             Logger.e("Permissions denied via launcher")
         }
     }
 
-    // Effect that triggers on screen launch or recording status change.
-    // This ensures the camera is bound to the correct lifecycle.
+    // Effect that handles the camera handoff based on recording state.
+    //
+    // When isRecording transitions:
+    //   false → true:  Service already took over the camera and called setSurfaceProvider().
+    //                  We just reconnect the surface provider as a safety measure.
+    //   true → false:  Service died, camera is unbound.
+    //                  Activity rebinds Preview-only for idle preview.
     LaunchedEffect(uiState.permissionsGranted, isRecording) {
         if (!uiState.permissionsGranted) {
             if (!permissionManager.hasRequiredPermissions()) {
@@ -103,14 +110,37 @@ fun RecorderScreen(
         }
 
         if (isRecording) {
-            Logger.d("Recording active, Activity simply connects to Service-owned Preview")
+            // Service owns the camera. Just reconnect the surface provider
+            // so the Activity's PreviewView displays the Service-produced frames.
+            Logger.d("Recording active: reconnecting surface provider to Service-owned Preview")
             previewController.setSurfaceProvider()
         } else {
-            Logger.d("Recording idle, Activity binds Preview to its own lifecycle")
-            previewController.startPreview(
-                lifecycleOwner = lifecycleOwner,
-                videoCapture = null
-            )
+            // Not recording: Activity owns the camera for idle preview.
+            Logger.d("Recording idle: Activity binding Preview-only")
+            previewController.bindPreviewOnly(lifecycleOwner)
+        }
+    }
+
+    // Observe lifecycle to clean up the surface provider when the Activity backgrounds (ON_STOP)
+    // and reconnect it when coming back (ON_START) to prevent stale surfaces from freezing the camera pipeline.
+    DisposableEffect(lifecycleOwner, isRecording) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                Logger.d("RecorderScreen ON_STOP: clearing surface provider")
+                previewController.clearSurfaceProvider()
+            } else if (event == Lifecycle.Event.ON_START) {
+                if (isRecording) {
+                    Logger.d("RecorderScreen ON_START (recording): reconnecting surface provider")
+                    previewController.setSurfaceProvider()
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            Logger.d("RecorderScreen disposing: clearing surface provider")
+            previewController.clearSurfaceProvider()
         }
     }
 

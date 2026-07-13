@@ -37,7 +37,11 @@
 
         <service
             android:name=".services.recording.RecordingForegroundService"
-            android:foregroundServiceType="camera" />
+            android:foregroundServiceType="camera|microphone" />
+
+        <receiver
+            android:name=".services.recording.RecordingActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
