@@ -56,6 +56,7 @@ class RecordingForegroundService : LifecycleService() {
     private fun bindCameraAndStartRecording() {
         val container = (application as RecorderApplication).container
         val recordingController = container.recordingController
+        val previewController = container.previewController
 
         val providerFuture = ProcessCameraProvider.getInstance(this)
         providerFuture.addListener({
@@ -63,17 +64,21 @@ class RecordingForegroundService : LifecycleService() {
                 val cameraProvider = providerFuture.get()
 
                 val videoCapture = recordingController.getVideoCapture()
+                val preview = previewController.getPreview()
 
-                Logger.d("Binding VideoCapture only to service lifecycle")
+                Logger.d("Service binding BOTH Preview and VideoCapture")
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(
                     this,
                     CameraSelector.DEFAULT_BACK_CAMERA,
+                    preview,
                     videoCapture
                 )
-                Logger.d("VideoCapture bound successfully")
+                
+                // Connect surface if Activity is already visible
+                previewController.setSurfaceProvider()
 
-                Logger.d("Camera bound to Service lifecycle (VideoCapture only), starting recording")
+                Logger.d("Recording starting via service")
                 recordingController.startRecording(
                     context = this,
                     onStarted = { container.recordingSessionManager.start() },

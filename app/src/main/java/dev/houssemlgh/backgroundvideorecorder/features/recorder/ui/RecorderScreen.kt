@@ -103,13 +103,13 @@ fun RecorderScreen(
         }
 
         if (isRecording) {
-            Logger.d("Recording active, connecting preview surface")
+            Logger.d("Recording active, Activity simply connects to Service-owned Preview")
             previewController.setSurfaceProvider()
         } else {
-            Logger.d("Recording idle, starting preview on Activity lifecycle")
+            Logger.d("Recording idle, Activity binds Preview to its own lifecycle")
             previewController.startPreview(
                 lifecycleOwner = lifecycleOwner,
-                videoCapture = null // Do not bind VideoCapture to Activity when idle
+                videoCapture = null
             )
         }
     }
