@@ -78,11 +78,10 @@ class RecordingController(
                             onResume()
                         }
                         is VideoRecordEvent.Finalize -> {
-                            if (event.hasError()) {
-                                Logger.e("Recording finalized with error: ${event.error}")
-                            } else {
-                                Logger.d("Recording finalized successfully")
-                            }
+                            Logger.e(
+                                "FINALIZE event. error=${event.error} hasError=${event.hasError()}"
+                            )
+
                             onStopped()
                         }
                     }
@@ -96,6 +95,7 @@ class RecordingController(
      * Pauses the current active recording session.
      */
     fun pauseRecording() {
+        Logger.d("Pause requested. recording=${recording != null}")
         recording?.pause()
         Logger.d("Recording pause requested")
     }

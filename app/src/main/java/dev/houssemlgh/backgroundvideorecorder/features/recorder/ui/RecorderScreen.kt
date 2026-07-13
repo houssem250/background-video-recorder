@@ -69,7 +69,8 @@ fun RecorderScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
-    val isRecording = uiState.recordingStatus == RecordingStatus.RECORDING
+    val isRecording = uiState.recordingStatus == RecordingStatus.RECORDING ||
+                     uiState.recordingStatus == RecordingStatus.PAUSED
 
     // Use the controllers from the AppContainer.
     val previewController = remember {
@@ -122,15 +123,18 @@ fun RecorderScreen(
             return@LaunchedEffect
         }
 
-        if (isRecording) {
-            // Service owns the camera. Just reconnect the surface provider
-            // so the Activity's PreviewView displays the Service-produced frames.
-            Logger.d("Recording active: reconnecting surface provider to Service-owned Preview")
-            previewController.setSurfaceProvider()
-        } else {
-            // Not recording: Activity owns the camera for idle preview.
-            Logger.d("Recording idle: Activity binding Preview-only")
-            previewController.bindPreviewOnly(lifecycleOwner)
+        when (uiState.recordingStatus) {
+            RecordingStatus.RECORDING, RecordingStatus.PAUSED -> {
+                // Service owns the camera. Just reconnect the surface provider
+                // so the Activity's PreviewView displays the Service-produced frames.
+                Logger.d("Recording active/paused: reconnecting surface provider to Service-owned Preview")
+                previewController.setSurfaceProvider()
+            }
+            else -> {
+                // Not recording: Activity owns the camera for idle preview.
+                Logger.d("Recording idle: Activity binding Preview-only")
+                previewController.bindPreviewOnly(lifecycleOwner)
+            }
         }
     }
 
