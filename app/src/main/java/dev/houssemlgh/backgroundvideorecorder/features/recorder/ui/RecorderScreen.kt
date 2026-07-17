@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,9 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -41,7 +40,6 @@ import dev.houssemlgh.backgroundvideorecorder.core.permissions.PermissionConstan
 import dev.houssemlgh.backgroundvideorecorder.core.permissions.RecorderPermissionManager
 import dev.houssemlgh.backgroundvideorecorder.core.utils.Logger
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.RecorderEvent
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.state.RecorderUiState
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.components.PreviewContainer
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.components.RecordButton

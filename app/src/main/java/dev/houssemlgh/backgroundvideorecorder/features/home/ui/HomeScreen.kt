@@ -7,6 +7,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -17,15 +18,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
 import dev.houssemlgh.backgroundvideorecorder.features.gallery.ui.GalleryScreen
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.state.RecorderUiState
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.LocalRecorderUiState
 import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.RecorderScreen
 import dev.houssemlgh.backgroundvideorecorder.features.settings.ui.SettingsScreen
 import dev.houssemlgh.backgroundvideorecorder.navigation.BottomNavItem
 import dev.houssemlgh.backgroundvideorecorder.navigation.Screen
-import androidx.compose.runtime.CompositionLocalProvider
-import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.state.RecorderUiState
-import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.LocalRecorderUiState
 import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 @Composable
