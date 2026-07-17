@@ -271,3 +271,46 @@ fun RecorderScreenContentPreview() {
         )
     }
 }
+
+@Preview(showBackground = true, name = "Permissions Granted - Idle")
+@Composable
+fun RecorderScreenPermissionsGrantedPreview() {
+    val context = LocalContext.current
+    val previewView = remember { PreviewView(context) }
+    
+    BackgroundVideoRecorderTheme {
+        RecorderScreenContent(
+            uiState = RecorderUiState(
+                permissionsGranted = true,
+                recordingStatus = RecordingStatus.IDLE
+            ),
+            previewView = previewView,
+            onGalleryClick = {},
+            onSettingsClick = {},
+            onRecordClick = {},
+            onGrantPermissionsClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Permissions Granted - Recording")
+@Composable
+fun RecorderScreenRecordingPreview() {
+    val context = LocalContext.current
+    val previewView = remember { PreviewView(context) }
+
+    BackgroundVideoRecorderTheme {
+        RecorderScreenContent(
+            uiState = RecorderUiState(
+                permissionsGranted = true,
+                recordingStatus = RecordingStatus.RECORDING,
+                recordingTime = "00:42"
+            ),
+            previewView = previewView,
+            onGalleryClick = {},
+            onSettingsClick = {},
+            onRecordClick = {},
+            onGrantPermissionsClick = {}
+        )
+    }
+}
