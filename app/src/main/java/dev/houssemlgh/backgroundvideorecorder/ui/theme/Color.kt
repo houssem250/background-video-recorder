@@ -9,3 +9,9 @@ val Pink80 = Color(0xFFEFB8C8)
 val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
+
+// Prototype Colors
+val PrimaryGreen = Color(0xFF2EB07C)
+val BackgroundDark = Color(0xFF1E262C)
+val SurfaceDark = Color(0xFF263238)
+val TextSecondary = Color(0xFF9E9E9E)
