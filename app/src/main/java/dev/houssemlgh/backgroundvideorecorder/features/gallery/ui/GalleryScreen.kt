@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.houssemlgh.backgroundvideorecorder.features.shared.components.AppTopBar
 import dev.houssemlgh.backgroundvideorecorder.ui.theme.TextSecondary
+import androidx.compose.ui.tooling.preview.Preview
+import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 data class FakeVideoItem(
     val id: String,
@@ -124,5 +126,21 @@ fun VideoListItem(video: FakeVideoItem) {
                 tint = Color.White
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GalleryScreenPreview() {
+    BackgroundVideoRecorderTheme {
+        GalleryScreen(onBackClick = {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun VideoListItemPreview() {
+    BackgroundVideoRecorderTheme {
+        VideoListItem(video = fakeVideos[0])
     }
 }

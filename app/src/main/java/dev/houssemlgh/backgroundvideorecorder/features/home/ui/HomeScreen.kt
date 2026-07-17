@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -21,6 +22,7 @@ import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.RecorderScree
 import dev.houssemlgh.backgroundvideorecorder.features.settings.ui.SettingsScreen
 import dev.houssemlgh.backgroundvideorecorder.navigation.BottomNavItem
 import dev.houssemlgh.backgroundvideorecorder.navigation.Screen
+import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 @Composable
 fun HomeScreen() {
@@ -85,5 +87,13 @@ private fun HomeBottomNavigation(
                 }
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    BackgroundVideoRecorderTheme {
+        HomeScreen()
     }
 }

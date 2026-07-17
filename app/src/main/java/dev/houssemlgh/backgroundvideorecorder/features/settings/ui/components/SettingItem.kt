@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 import dev.houssemlgh.backgroundvideorecorder.ui.theme.TextSecondary
 
 @Composable
@@ -33,5 +35,16 @@ fun SettingItem(
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingItemPreview() {
+    BackgroundVideoRecorderTheme {
+        SettingItem(
+            title = "Video Quality",
+            subtitle = "High (1080p)"
+        ) {}
     }
 }

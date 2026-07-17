@@ -26,8 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
+import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 @Composable
 fun RecordingStatusBar(
@@ -78,5 +80,27 @@ fun RecordingStatusBar(
                 fontWeight = FontWeight.Bold
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecordingStatusBarPreview() {
+    BackgroundVideoRecorderTheme {
+        RecordingStatusBar(
+            status = RecordingStatus.RECORDING,
+            time = "00:00:42"
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecordingStatusBarPausedPreview() {
+    BackgroundVideoRecorderTheme {
+        RecordingStatusBar(
+            status = RecordingStatus.PAUSED,
+            time = "00:01:23"
+        )
     }
 }

@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 import dev.houssemlgh.backgroundvideorecorder.ui.theme.PrimaryGreen
 
 @Composable
@@ -53,5 +55,27 @@ fun RecordButton(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RecordButtonPreview() {
+    BackgroundVideoRecorderTheme {
+        RecordButton(
+            isRecording = false,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RecordButtonRecordingPreview() {
+    BackgroundVideoRecorderTheme {
+        RecordButton(
+            isRecording = true,
+            onClick = {}
+        )
     }
 }

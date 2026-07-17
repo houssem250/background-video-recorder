@@ -12,9 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import dev.houssemlgh.backgroundvideorecorder.features.settings.ui.components.SettingItem
 import dev.houssemlgh.backgroundvideorecorder.features.settings.ui.components.SettingSwitch
 import dev.houssemlgh.backgroundvideorecorder.features.shared.components.AppTopBar
+import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 @Composable
 fun SettingsScreen(
@@ -102,5 +104,13 @@ fun SettingsScreen(
                 onClick = { /* TODO */ }
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingsScreenPreview() {
+    BackgroundVideoRecorderTheme {
+        SettingsScreen(onBackClick = {})
     }
 }
