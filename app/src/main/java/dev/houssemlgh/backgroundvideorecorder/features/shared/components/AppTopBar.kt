@@ -1,6 +1,7 @@
 package dev.houssemlgh.backgroundvideorecorder.features.shared.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
@@ -24,6 +25,7 @@ fun AppTopBar(
     title: String,
     showBack: Boolean = false,
     onBackClick: () -> Unit = {},
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     actions: @Composable () -> Unit = {}
 ) {
     TopAppBar(
@@ -44,6 +46,7 @@ fun AppTopBar(
             }
         },
         actions = { actions() },
+        windowInsets = windowInsets,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             titleContentColor = Color.White,

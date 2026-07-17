@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,6 +59,7 @@ val LocalRecorderUiState = compositionLocalOf<RecorderUiState?> { null }
  */
 @Composable
 fun RecorderScreen(
+    modifier: Modifier = Modifier,
     onGalleryClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     viewModel: RecorderViewModel? = null
@@ -76,7 +78,8 @@ fun RecorderScreen(
             onGalleryClick = onGalleryClick,
             onSettingsClick = onSettingsClick,
             onRecordClick = {},
-            onGrantPermissionsClick = {}
+            onGrantPermissionsClick = {},
+            modifier = modifier
         )
         return
     }
@@ -189,7 +192,8 @@ fun RecorderScreen(
         },
         onGrantPermissionsClick = {
             permissionLauncher.launch(PermissionConstants.RECORDING_PERMISSIONS)
-        }
+        },
+        modifier = modifier
     )
 }
 
@@ -210,6 +214,7 @@ fun RecorderScreenContent(
         topBar = {
             AppTopBar(
                 title = "Background Video Recorder",
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 actions = {
                     RecorderTopBarActions(
                         onGalleryClick = onGalleryClick,
@@ -218,6 +223,7 @@ fun RecorderScreenContent(
                 }
             )
         },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
     ) { innerPadding ->
         Column(
