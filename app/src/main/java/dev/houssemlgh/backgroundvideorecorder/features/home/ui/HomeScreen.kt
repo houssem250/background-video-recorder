@@ -22,11 +22,22 @@ import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.RecorderScree
 import dev.houssemlgh.backgroundvideorecorder.features.settings.ui.SettingsScreen
 import dev.houssemlgh.backgroundvideorecorder.navigation.BottomNavItem
 import dev.houssemlgh.backgroundvideorecorder.navigation.Screen
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.houssemlgh.backgroundvideorecorder.domain.model.RecordingStatus
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.state.RecorderUiState
+import dev.houssemlgh.backgroundvideorecorder.features.recorder.ui.LocalRecorderUiState
 import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 @Composable
 fun HomeScreen() {
     val navController = rememberNavController()
+    HomeScreenContent(navController = navController)
+}
+
+@Composable
+fun HomeScreenContent(
+    navController: NavHostController
+) {
     val items = listOf(
         BottomNavItem.Record,
         BottomNavItem.Gallery,
@@ -95,5 +106,20 @@ private fun HomeBottomNavigation(
 fun HomeScreenPreview() {
     BackgroundVideoRecorderTheme {
         HomeScreen()
+    }
+}
+
+@Preview(showBackground = true, name = "Home Screen - Permissions Granted")
+@Composable
+fun HomeScreenPermissionsGrantedPreview() {
+    BackgroundVideoRecorderTheme {
+        CompositionLocalProvider(
+            LocalRecorderUiState provides RecorderUiState(
+                permissionsGranted = true,
+                recordingStatus = RecordingStatus.IDLE
+            )
+        ) {
+            HomeScreenContent(navController = rememberNavController())
+        }
     }
 }

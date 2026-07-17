@@ -15,14 +15,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,6 +49,11 @@ import dev.houssemlgh.backgroundvideorecorder.features.shared.components.Recorde
 import dev.houssemlgh.backgroundvideorecorder.ui.theme.BackgroundVideoRecorderTheme
 
 /**
+ * CompositionLocal to provide a [RecorderUiState] for previews.
+ */
+val LocalRecorderUiState = compositionLocalOf<RecorderUiState?> { null }
+
+/**
  * The main UI component for the video recorder screen.
  */
 @Composable
@@ -53,10 +62,17 @@ fun RecorderScreen(
     onSettingsClick: () -> Unit = {},
     viewModel: RecorderViewModel? = null
 ) {
+    val previewState = LocalRecorderUiState.current
     if (LocalInspectionMode.current) {
+        val uiState = previewState ?: RecorderUiState()
+        val context = LocalContext.current
+        val previewView = remember { 
+            if (uiState.permissionsGranted) PreviewView(context) else null 
+        }
+        
         RecorderScreenContent(
-            uiState = RecorderUiState(),
-            previewView = null,
+            uiState = uiState,
+            previewView = previewView,
             onGalleryClick = onGalleryClick,
             onSettingsClick = onSettingsClick,
             onRecordClick = {},
@@ -219,13 +235,28 @@ fun RecorderScreenContent(
                     .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                if (uiState.permissionsGranted && previewView != null) {
-                    PreviewContainer(
-                        previewView = previewView,
-                        recordingStatus = uiState.recordingStatus,
-                        recordingTime = uiState.recordingTime,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                if (uiState.permissionsGranted) {
+                    if (previewView != null) {
+                        PreviewContainer(
+                            previewView = previewView,
+                            recordingStatus = uiState.recordingStatus,
+                            recordingTime = uiState.recordingTime,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else if (LocalInspectionMode.current) {
+                        // Placeholder for preview when PreviewView is not available
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.DarkGray),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Camera Preview Active",
+                                color = Color.White
+                            )
+                        }
+                    }
                 } else {
                     // Fallback UI when permissions are missing.
                     Column(
