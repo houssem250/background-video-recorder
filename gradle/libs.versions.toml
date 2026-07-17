@@ -22,6 +22,9 @@ camerax = "1.5.0"
 # Coroutines
 coroutines = "1.10.2"
 
+# Coil
+coil = "2.7.0"
+
 # Testing
 junit4 = "4.13.2"
 androidx-junit = "1.1.5"
@@ -97,6 +100,12 @@ androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.r
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 androidx-camera-video = { module = "androidx.camera:camera-video", version.ref = "camerax" }
+
+# ---------------------------------------------------------------------------
+# Coil
+# ---------------------------------------------------------------------------
+
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 
 # ---------------------------------------------------------------------------
 # Testing
